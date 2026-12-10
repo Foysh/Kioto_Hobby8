@@ -1,0 +1,22 @@
+const get=id=>P.find(x=>x.id==id),img=id=>timg(id);
+document.getElementById('feat').innerHTML=['24351','61118','35146','14130'].map(id=>{const p=get(id);return`<a class="card prod rv" href="catalog.html?q=${id}"><div class="im"><span class="pill">${PILL(p)}</span><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-id="${id}" src="${img(id)}" alt="${p.n}"></div><div class="bd"><h3>${p.n}</h3><div class="meta">${SHORT[p.c]} · № ${id}</div></div></a>`}).join('');
+reveal(document.querySelectorAll('#feat .rv'));
+const KIT=['74001','74004','87038','87030'];
+document.getElementById('kimg').innerHTML=KIT.map(id=>`<div class="im"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" data-id="${id}" src="${img(id)}" alt="${get(id).n}"></div>`).join('');
+document.getElementById('kit').onclick=()=>{let c={};try{c=JSON.parse(localStorage.getItem('kh')||'{}')}catch(e){}KIT.forEach(id=>c[id]=(c[id]||0)+1);try{localStorage.setItem('kh',JSON.stringify(c))}catch(e){}badge();toast('Стартовый набор добавлен в заявку','Открыть',()=>{location.href='catalog.html?cart=1'})};
+/* slider */
+const IC={l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',r:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',pause:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>',play:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1l8 5-8 5z"/></svg>'};
+const SL=[['24300','Nissan GT-R','Автомобили','1:24','Японский спорткар в масштабе 1:24 — одна из самых узнаваемых моделей линейки JDM.','catalog.html?c=cars'],['61040','P-51D Mustang','Авиация','1:48','Американский истребитель времён Второй мировой войны в масштабе 1:48.','catalog.html?c=air'],['35203','Jagdpanther','Военная техника','1:35','Немецкая противотанковая САУ в масштабе 1:35 — для любителей бронетехники.','catalog.html?c=mil'],['74001','Всё для первой сборки','Инструменты и материалы','','Кусачки, пинцет, клей и малярная лента — всё, что нужно для первой модели.','catalog.html?c=tools']];
+const sl=document.getElementById('sl');let cur=0,timer;
+sl.innerHTML=`<div class="tr">${SL.map(([id,t,s,sc,ds,h],i)=>`<div class="s" role="group" aria-roledescription="slide" aria-label="${i+1} из ${SL.length}"><div><span class="tag">${s}${sc?' · '+sc:''}</span><p class="stl">${t}</p><p class="lead">${ds}</p><p class="art">Артикул Tamiya № ${id}</p><a class="btn" href="${h}">Открыть в каталоге</a></div><div class="im"><img referrerpolicy="no-referrer" data-id="${id}" src="${img(id)}" alt="${get(id).n}"></div></div>`).join('')}</div><button type="button" class="sb p" aria-label="Назад">${IC.l}</button><button type="button" class="sb n" aria-label="Вперёд">${IC.r}</button><div class="dots">${SL.map((_,i)=>`<button type="button" aria-label="Слайд ${i+1}"></button>`).join('')}</div>`;
+const tr=sl.querySelector('.tr'),dots=[...sl.querySelectorAll('.dots button')],slides=[...sl.querySelectorAll('.s')];
+function go(i){cur=(i+SL.length)%SL.length;tr.style.transform=`translateX(-${cur*100}%)`;dots.forEach((d,k)=>{d.classList.toggle('on',k==cur);d.setAttribute('aria-current',k==cur)});slides.forEach((e,k)=>{e.classList.toggle('act',k==cur);e.toggleAttribute('inert',k!=cur)})}
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function hold(){}
+function play(){}
+sl.querySelector('.p').onclick=()=>{go(cur-1);play()};sl.querySelector('.n').onclick=()=>{go(cur+1);play()};
+dots.forEach((d,i)=>d.onclick=()=>{go(i);play()});
+sl.addEventListener('mouseenter',hold);sl.addEventListener('mouseleave',play);sl.addEventListener('focusin',hold);sl.addEventListener('focusout',e=>{if(!sl.contains(e.relatedTarget))play()});document.addEventListener('visibilitychange',()=>document.hidden?hold():play());
+let x0=null;sl.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});sl.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){go(cur+(d<0?1:-1));play()}x0=null});
+go(0);play();
+const nm=document.getElementById('nmod');if(nm)nm.textContent=P.length;
